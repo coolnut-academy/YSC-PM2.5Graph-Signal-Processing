@@ -113,9 +113,19 @@ const ChartRenderer = (function() {
     ctx.fillText('M0 Baseline', padL + 25, padT + 15);
 
     ctx.fillStyle = '#db2777';
-    ctx.fillRect(padL + 120, padT + 6, 10, 10);
+    ctx.fillRect(padL + 110, padT + 6, 10, 10);
     ctx.fillStyle = '#334155';
-    ctx.fillText('M2b Proposed', padL + 135, padT + 15);
+    ctx.fillText('M2b Proposed', padL + 125, padT + 15);
+
+    ctx.strokeStyle = '#94a3b8';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(padL + 225, padT + 11);
+    ctx.lineTo(padL + 245, padT + 11);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#64748b';
+    ctx.fillText('Ideal', padL + 250, padT + 15);
   }
 
   /**
@@ -220,7 +230,7 @@ const ChartRenderer = (function() {
 
     const minV = dist[0];
     const maxV = dist[dist.length - 1];
-    const span = Math.max(maxV - minV, 0.01);
+    const span = Math.max(maxV - minV, 0.001);
     const numBins = 24;
     const bins = new Array(numBins).fill(0);
 
@@ -239,9 +249,26 @@ const ChartRenderer = (function() {
       const y = padT + plotH - h;
 
       const binVal = minV + (idx + 0.5) * (span / numBins);
-      ctx.fillStyle = binVal > 0 ? 'rgba(37, 99, 235, 0.7)' : 'rgba(239, 68, 68, 0.7)';
+      ctx.fillStyle = binVal >= 0 ? 'rgba(37, 99, 235, 0.72)' : 'rgba(239, 68, 68, 0.68)';
       ctx.fillRect(x + 1, y, barW - 2, h);
     });
+
+    // Zero reference line (critical when 95% CI straddles 0)
+    if (minV < 0 && maxV > 0) {
+      const zeroX = padL + ((0 - minV) / span) * plotW;
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(zeroX, padT);
+      ctx.lineTo(zeroX, padT + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#334155';
+      ctx.font = '10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('0', zeroX, padT - 5);
+    }
 
     // 95% CI bounds
     const ciLowX = padL + ((bootstrapResults.deltaPRAUC.ciLow - minV) / span) * plotW;
@@ -259,9 +286,9 @@ const ChartRenderer = (function() {
     ctx.fillStyle = '#64748b';
     ctx.font = '10px Inter, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(minV.toFixed(3), padL, height - 12);
-    ctx.fillText(bootstrapResults.deltaPRAUC.mean.toFixed(3) + ' (Mean)', padL + plotW / 2, height - 12);
-    ctx.fillText(maxV.toFixed(3), padL + plotW, height - 12);
+    ctx.fillText(minV.toFixed(4), padL + 14, height - 12);
+    ctx.fillText(bootstrapResults.deltaPRAUC.mean.toFixed(4) + ' (Mean)', padL + plotW / 2, height - 12);
+    ctx.fillText(maxV.toFixed(4), padL + plotW - 14, height - 12);
 
     ctx.fillStyle = '#475569';
     ctx.font = '11px Inter, sans-serif';
@@ -285,9 +312,10 @@ const ChartRenderer = (function() {
     ctx.strokeStyle = '#e2e8f0';
     ctx.lineWidth = 1;
 
+    const maxY = Math.max(0.7, ...leadTimeData.map(d => Math.max(d.prAuc_M0, d.prAuc_M2b)) ) * 1.1;
     for (let i = 0; i <= 4; i++) {
-      const v = i * 0.15;
-      const y = padT + plotH - (v / 0.6) * plotH;
+      const v = (i / 4) * maxY;
+      const y = padT + plotH - (v / maxY) * plotH;
       ctx.beginPath();
       ctx.moveTo(padL, y);
       ctx.lineTo(padL + plotW, y);
@@ -309,7 +337,7 @@ const ChartRenderer = (function() {
 
       leadTimeData.forEach((d, i) => {
         const x = padL + i * stepX;
-        const y = padT + plotH - (d[prop] / 0.6) * plotH;
+        const y = padT + plotH - (d[prop] / maxY) * plotH;
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       });
@@ -318,7 +346,7 @@ const ChartRenderer = (function() {
       ctx.fillStyle = color;
       leadTimeData.forEach((d, i) => {
         const x = padL + i * stepX;
-        const y = padT + plotH - (d[prop] / 0.6) * plotH;
+        const y = padT + plotH - (d[prop] / maxY) * plotH;
         ctx.beginPath();
         ctx.arc(x, y, 4, 0, Math.PI * 2);
         ctx.fill();
@@ -334,25 +362,30 @@ const ChartRenderer = (function() {
       ctx.font = '10px Inter, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(d.horizon, x, height - 12);
+      if (d.deltaHours === 6 && d.prAuc_M0 === 0) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '9px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('VIIRS pass = 0', x + 6, padT + plotH - 8);
+      }
     });
+
+    // Legend
+    ctx.font = '11px Inter, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(padL + 10, padT + 2, 10, 10);
+    ctx.fillStyle = '#334155';
+    ctx.fillText('M0 Baseline', padL + 25, padT + 11);
+    ctx.fillStyle = '#db2777';
+    ctx.fillRect(padL + 115, padT + 2, 10, 10);
+    ctx.fillStyle = '#334155';
+    ctx.fillText('M2b Proposed', padL + 130, padT + 11);
 
     ctx.fillStyle = '#475569';
     ctx.font = '11px Inter, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Forecast Horizon (Δ hours)', padL + plotW / 2, height - 1);
-
-    ctx.font = '11px Inter, sans-serif';
-    ctx.textAlign = 'left';
-
-    ctx.fillStyle = '#0284c7';
-    ctx.fillRect(padL + 10, padT + 4, 10, 10);
-    ctx.fillStyle = '#334155';
-    ctx.fillText('M0 Baseline', padL + 25, padT + 13);
-
-    ctx.fillStyle = '#db2777';
-    ctx.fillRect(padL + 120, padT + 4, 10, 10);
-    ctx.fillStyle = '#334155';
-    ctx.fillText('M2b Precursor', padL + 135, padT + 13);
   }
 
   return {

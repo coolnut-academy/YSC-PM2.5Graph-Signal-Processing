@@ -59,10 +59,11 @@ const MathInspector = (function() {
   }
 
   /**
-   * Update Cell Inspector Panel with Real Dynamic Math
+   * Update Cell Inspector Panel with Real Dynamic Math Synchronized to selectedModel
    */
-  function updateCellInspector(cell, stations, scenario) {
+  function updateCellInspector(cell, stations, scenario, selectedModel = 'M2b') {
     const coordsEl = document.getElementById('inspectorCoords');
+    const probLabelEl = document.getElementById('inspectorProbLabel');
     const probEl = document.getElementById('inspectorProb');
     const phiWEl = document.getElementById('inspectorPhiW');
     const phiDEl = document.getElementById('inspectorPhiD');
@@ -70,11 +71,42 @@ const MathInspector = (function() {
     const excludedBadge = document.getElementById('inspectorExclusionBadge');
     const breakdownEl = document.getElementById('inspectorBreakdown');
 
+    const activeProb = cell.modelHierarchy[selectedModel] !== undefined
+      ? cell.modelHierarchy[selectedModel]
+      : cell.modelHierarchy['M2b'];
+
+    const usesPM25 = (selectedModel === 'M1' || selectedModel === 'M2a' || selectedModel === 'M2b');
+    const usesWind = (selectedModel === 'M2b');
+
+    const etaMap = {
+      'M-1': { label: 'Constant Floor (M-1)', val: `${cell.modelHierarchy.eta_M_neg1} (Prevalence)` },
+      'M0':  { label: 'Linear Logit (η_M0)',  val: `${cell.modelHierarchy.eta_M0}` },
+      'M1':  { label: 'Linear Logit (η_M1)',  val: `${cell.modelHierarchy.eta_M1}` },
+      'M2a': { label: 'Linear Logit (η_M2a)', val: `${cell.modelHierarchy.eta_M2a}` },
+      'M2b': { label: 'Linear Logit (η_M2b)', val: `${cell.modelHierarchy.eta_M2b}` }
+    };
+    const etaInfo = etaMap[selectedModel] || etaMap['M2b'];
+
     if (coordsEl) coordsEl.textContent = `${cell.lat.toFixed(2)}°N, ${cell.lon.toFixed(2)}°E (Elev: ${cell.elevation}m)`;
-    if (probEl) probEl.textContent = (cell.modelHierarchy['M2b'] * 100).toFixed(1) + '%';
-    if (phiWEl) phiWEl.textContent = cell.scores.phi_W.toFixed(3);
-    if (phiDEl) phiDEl.textContent = cell.scores.phi_D.toFixed(3);
-    if (nearestEl) nearestEl.textContent = `${cell.scores.nearestStationName} (${cell.scores.nearestDistance} km, a=${cell.scores.nearestA})`;
+    if (probLabelEl) probLabelEl.textContent = `ความน่าจะเป็น (${selectedModel}, π_i)`;
+    if (probEl) probEl.textContent = (activeProb * 100).toFixed(1) + '%';
+
+    if (phiWEl) {
+      phiWEl.textContent = usesWind ? cell.scores.phi_W.toFixed(3) : 'N/A (Not in ' + selectedModel + ')';
+      phiWEl.style.color = usesWind ? '#0284c7' : '#94a3b8';
+      phiWEl.style.fontSize = usesWind ? '' : '11px';
+    }
+    if (phiDEl) {
+      const showDist = (selectedModel === 'M2a' || selectedModel === 'M2b');
+      phiDEl.textContent = showDist ? cell.scores.phi_D.toFixed(3) : 'N/A (Not in ' + selectedModel + ')';
+      phiDEl.style.color = showDist ? '#d97706' : '#94a3b8';
+      phiDEl.style.fontSize = showDist ? '' : '11px';
+    }
+    if (nearestEl) {
+      const distStr = cell.scores.nearestDistance !== null ? `${cell.scores.nearestDistance} km, a=${cell.scores.nearestA}` : 'Outside R_max';
+      nearestEl.textContent = usesPM25 ? `${cell.scores.nearestStationName} (${distStr})` : `ไม่ได้ใช้ใน ${selectedModel}`;
+      nearestEl.style.color = usesPM25 ? '#7c3aed' : '#94a3b8';
+    }
 
     if (excludedBadge) {
       if (cell.isExcluded) {
@@ -82,28 +114,44 @@ const MathInspector = (function() {
         excludedBadge.textContent = 'Excluded (E_i = 1: Prior Fire)';
       } else {
         excludedBadge.className = 'card-badge badge-emerald';
-        excludedBadge.textContent = 'Active Test Sample (E_i = 0)';
+        excludedBadge.textContent = `Active Test Sample (E_i = 0) · ${selectedModel}`;
       }
     }
 
     if (breakdownEl) {
-      const topInfluences = cell.scores.stationInfluences.slice(0, 3);
       let html = `
-        <div class="calc-row"><span class="calc-label">Historical Rate (C_i):</span><span class="calc-val">${cell.C_i.toFixed(4)} (${cell.n_hot}/${cell.n_total} days)</span></div>
-        <div class="calc-row"><span class="calc-label">Wind-To Vector:</span><span class="calc-val">${scenario.windField.toDeg}° @ ${scenario.windField.speedAvg} m/s</span></div>
-        <div class="calc-row"><span class="calc-label">Linear Logit (η_M2b):</span><span class="calc-val">${cell.modelHierarchy.eta_M2b}</span></div>
-        <div class="calc-row"><span class="calc-label">Logistic π_i(24h):</span><span class="calc-val">${(cell.modelHierarchy['M2b'] * 100).toFixed(2)}%</span></div>
-        <div style="margin-top: 8px; font-weight: 700; font-size: 11px; color: #94a3b8;">Top Network Influences (q_ij = D_ij · W_ij):</div>
+        <div class="calc-row"><span class="calc-label">Active Model:</span><span class="calc-val" style="font-weight:700; color:#db2777;">${selectedModel}</span></div>
+        <div class="calc-row"><span class="calc-label">Historical Rate (C_i):</span><span class="calc-val">${cell.C_i.toFixed(4)} (${cell.n_hot}/${cell.n_total} d, logit=${cell.modelHierarchy.logitC})</span></div>
+        <div class="calc-row"><span class="calc-label">Terrain Aspect (α_i):</span><span class="calc-val">sin=${cell.modelHierarchy.sinAspect}, cos=${cell.modelHierarchy.cosAspect}</span></div>
+        <div class="calc-row"><span class="calc-label">Wind-To Vector (ψ_i):</span><span class="calc-val">${scenario.windField.toDeg}° @ ${scenario.windField.speedAvg} m/s</span></div>
+        <div class="calc-row"><span class="calc-label">${etaInfo.label}:</span><span class="calc-val">${etaInfo.val}</span></div>
+        <div class="calc-row"><span class="calc-label">Logistic π_i(24h):</span><span class="calc-val" style="font-weight:700;">${(activeProb * 100).toFixed(2)}%</span></div>
       `;
 
-      topInfluences.forEach(inf => {
-        html += `
-          <div class="calc-row" style="font-size: 11px;">
-            <span class="calc-label">• ${inf.name.split(',')[0]} (${inf.distance.toFixed(0)}km):</span>
-            <span class="calc-val">D=${inf.D_ij.toFixed(2)}, W=${inf.W_ij.toFixed(2)} ⇒ <b>q=${inf.q_ij.toFixed(3)}</b></span>
-          </div>
-        `;
-      });
+      if (selectedModel === 'M-1' || selectedModel === 'M0') {
+        html += `<div style="margin-top: 8px; font-size: 11px; color: #64748b; font-style: italic;">* แบบจำลอง ${selectedModel} ไม่ใช้ข้อมูล PM2.5 จากเครือข่ายสถานี (Physical/Prevalence Baseline Only)</div>`;
+      } else if (selectedModel === 'M1') {
+        html += `<div style="margin-top: 8px; font-weight: 700; font-size: 11px; color: #94a3b8;">Nearest Station Only (M1):</div>`;
+        html += `<div class="calc-row" style="font-size: 11px;"><span class="calc-label">• ${cell.scores.nearestStationName.split(',')[0]}:</span><span class="calc-val">d=${cell.scores.nearestDistance ?? 'N/A'}km ⇒ <b>a=${cell.scores.nearestA}</b></span></div>`;
+      } else {
+        const topInfluences = cell.scores.stationInfluences.slice(0, 3);
+        const weightLabel = selectedModel === 'M2a'
+          ? 'Top Distance Weights (D_ij, κ = 0):'
+          : 'Top Network Influences (q_ij = D_ij · W_ij):';
+        html += `<div style="margin-top: 8px; font-weight: 700; font-size: 11px; color: #94a3b8;">${weightLabel}</div>`;
+
+        topInfluences.forEach(inf => {
+          const detail = selectedModel === 'M2a'
+            ? `D=${inf.D_ij.toFixed(2)}, W=1.00 ⇒ <b>D=${inf.D_ij.toFixed(3)}</b>`
+            : `D=${inf.D_ij.toFixed(2)}, W=${inf.W_ij.toFixed(2)} ⇒ <b>q=${inf.q_ij.toFixed(3)}</b>`;
+          html += `
+            <div class="calc-row" style="font-size: 11px;">
+              <span class="calc-label">• ${inf.name.split(',')[0]} (${inf.distance.toFixed(0)}km):</span>
+              <span class="calc-val">${detail}</span>
+            </div>
+          `;
+        });
+      }
 
       breakdownEl.innerHTML = html;
     }

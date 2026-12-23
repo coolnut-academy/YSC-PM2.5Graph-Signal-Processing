@@ -1,0 +1,394 @@
+{
+  "cell_1": {
+    "elevation": 536.0,
+    "slope": 1.76,
+    "aspect_deg": 116.7,
+    "sin_aspect": 0.8931,
+    "cos_aspect": -0.4498
+  },
+  "cell_2": {
+    "elevation": 750.0,
+    "slope": 3.09,
+    "aspect_deg": 353.5,
+    "sin_aspect": -0.1133,
+    "cos_aspect": 0.9936
+  },
+  "cell_3": {
+    "elevation": 1003.0,
+    "slope": 2.22,
+    "aspect_deg": 219.2,
+    "sin_aspect": -0.6314,
+    "cos_aspect": -0.7754
+  },
+  "cell_4": {
+    "elevation": 751.0,
+    "slope": 2.25,
+    "aspect_deg": 280.0,
+    "sin_aspect": -0.9848,
+    "cos_aspect": 0.1739
+  },
+  "cell_5": {
+    "elevation": 562.0,
+    "slope": 2.26,
+    "aspect_deg": 172.6,
+    "sin_aspect": 0.1285,
+    "cos_aspect": -0.9917
+  },
+  "cell_6": {
+    "elevation": 430.0,
+    "slope": 1.52,
+    "aspect_deg": 102.7,
+    "sin_aspect": 0.9754,
+    "cos_aspect": -0.2204
+  },
+  "cell_7": {
+    "elevation": 497.0,
+    "slope": 0.74,
+    "aspect_deg": 257.5,
+    "sin_aspect": -0.9762,
+    "cos_aspect": -0.2168
+  },
+  "cell_8": {
+    "elevation": 512.0,
+    "slope": 4.29,
+    "aspect_deg": 269.5,
+    "sin_aspect": -1.0,
+    "cos_aspect": -0.0096
+  },
+  "cell_9": {
+    "elevation": 581.0,
+    "slope": 2.08,
+    "aspect_deg": 311.6,
+    "sin_aspect": -0.7478,
+    "cos_aspect": 0.6639
+  },
+  "cell_10": {
+    "elevation": 988.0,
+    "slope": 2.27,
+    "aspect_deg": 51.5,
+    "sin_aspect": 0.7823,
+    "cos_aspect": 0.6228
+  },
+  "cell_11": {
+    "elevation": 810.0,
+    "slope": 0.95,
+    "aspect_deg": 346.3,
+    "sin_aspect": -0.2365,
+    "cos_aspect": 0.9716
+  },
+  "cell_12": {
+    "elevation": 1217.0,
+    "slope": 3.65,
+    "aspect_deg": 242.0,
+    "sin_aspect": -0.8832,
+    "cos_aspect": -0.469
+  },
+  "cell_13": {
+    "elevation": 1064.0,
+    "slope": 1.76,
+    "aspect_deg": 143.7,
+    "sin_aspect": 0.5925,
+    "cos_aspect": -0.8056
+  },
+  "cell_14": {
+    "elevation": 445.0,
+    "slope": 2.18,
+    "aspect_deg": 277.9,
+    "sin_aspect": -0.9906,
+    "cos_aspect": 0.1369
+  },
+  "cell_15": {
+    "elevation": 361.0,
+    "slope": 0.62,
+    "aspect_deg": 270.5,
+    "sin_aspect": -1.0,
+    "cos_aspect": 0.0083
+  },
+  "cell_16": {
+    "elevation": 467.0,
+    "slope": 1.76,
+    "aspect_deg": 266.3,
+    "sin_aspect": -0.9979,
+    "cos_aspect": -0.0642
+  },
+  "cell_17": {
+    "elevation": 551.0,
+    "slope": 2.4,
+    "aspect_deg": 74.8,
+    "sin_aspect": 0.9652,
+    "cos_aspect": 0.2613
+  },
+  "cell_18": {
+    "elevation": 1431.0,
+    "slope": 2.93,
+    "aspect_deg": 125.6,
+    "sin_aspect": 0.8128,
+    "cos_aspect": -0.5825
+  },
+  "cell_19": {
+    "elevation": 1501.0,
+    "slope": 2.72,
+    "aspect_deg": 349.6,
+    "sin_aspect": -0.1801,
+    "cos_aspect": 0.9836
+  },
+  "cell_20": {
+    "elevation": 513.0,
+    "slope": 2.37,
+    "aspect_deg": 265.9,
+    "sin_aspect": -0.9974,
+    "cos_aspect": -0.0715
+  },
+  "cell_21": {
+    "elevation": 791.0,
+    "slope": 4.54,
+    "aspect_deg": 93.5,
+    "sin_aspect": 0.9981,
+    "cos_aspect": -0.0611
+  },
+  "cell_22": {
+    "elevation": 403.0,
+    "slope": 0.1,
+    "aspect_deg": 66.1,
+    "sin_aspect": 0.914,
+    "cos_aspect": 0.4057
+  },
+  "cell_23": {
+    "elevation": 673.0,
+    "slope": 1.03,
+    "aspect_deg": 308.3,
+    "sin_aspect": -0.7846,
+    "cos_aspect": 0.62
+  },
+  "cell_24": {
+    "elevation": 417.0,
+    "slope": 4.02,
+    "aspect_deg": 78.3,
+    "sin_aspect": 0.9794,
+    "cos_aspect": 0.2022
+  },
+  "cell_25": {
+    "elevation": 597.0,
+    "slope": 3.41,
+    "aspect_deg": 25.0,
+    "sin_aspect": 0.4226,
+    "cos_aspect": 0.9063
+  },
+  "cell_26": {
+    "elevation": 1405.0,
+    "slope": 2.64,
+    "aspect_deg": 54.0,
+    "sin_aspect": 0.8092,
+    "cos_aspect": 0.5875
+  },
+  "cell_27": {
+    "elevation": 835.0,
+    "slope": 0.87,
+    "aspect_deg": 293.5,
+    "sin_aspect": -0.9174,
+    "cos_aspect": 0.398
+  },
+  "cell_28": {
+    "elevation": 345.0,
+    "slope": 1.73,
+    "aspect_deg": 271.7,
+    "sin_aspect": -0.9996,
+    "cos_aspect": 0.0298
+  },
+  "cell_29": {
+    "elevation": 1884.0,
+    "slope": 1.06,
+    "aspect_deg": 311.6,
+    "sin_aspect": -0.748,
+    "cos_aspect": 0.6637
+  },
+  "cell_30": {
+    "elevation": 783.0,
+    "slope": 0.84,
+    "aspect_deg": 252.1,
+    "sin_aspect": -0.9514,
+    "cos_aspect": -0.3081
+  },
+  "cell_31": {
+    "elevation": 452.0,
+    "slope": 1.86,
+    "aspect_deg": 93.0,
+    "sin_aspect": 0.9986,
+    "cos_aspect": -0.0526
+  },
+  "cell_32": {
+    "elevation": 585.0,
+    "slope": 2.06,
+    "aspect_deg": 158.5,
+    "sin_aspect": 0.3667,
+    "cos_aspect": -0.9303
+  },
+  "cell_33": {
+    "elevation": 723.0,
+    "slope": 1.98,
+    "aspect_deg": 120.7,
+    "sin_aspect": 0.8595,
+    "cos_aspect": -0.5111
+  },
+  "cell_34": {
+    "elevation": 1277.0,
+    "slope": 2.08,
+    "aspect_deg": 288.8,
+    "sin_aspect": -0.9467,
+    "cos_aspect": 0.3222
+  },
+  "cell_35": {
+    "elevation": 1074.0,
+    "slope": 3.07,
+    "aspect_deg": 65.2,
+    "sin_aspect": 0.9078,
+    "cos_aspect": 0.4193
+  },
+  "cell_36": {
+    "elevation": 291.0,
+    "slope": 0.03,
+    "aspect_deg": 220.2,
+    "sin_aspect": -0.645,
+    "cos_aspect": -0.7642
+  },
+  "cell_37": {
+    "elevation": 605.0,
+    "slope": 2.97,
+    "aspect_deg": 121.6,
+    "sin_aspect": 0.8518,
+    "cos_aspect": -0.5238
+  },
+  "cell_38": {
+    "elevation": 899.0,
+    "slope": 1.28,
+    "aspect_deg": 169.5,
+    "sin_aspect": 0.1828,
+    "cos_aspect": -0.9831
+  },
+  "cell_39": {
+    "elevation": 406.0,
+    "slope": 1.98,
+    "aspect_deg": 219.3,
+    "sin_aspect": -0.6331,
+    "cos_aspect": -0.7741
+  },
+  "cell_40": {
+    "elevation": 446.0,
+    "slope": 1.7,
+    "aspect_deg": 148.7,
+    "sin_aspect": 0.5193,
+    "cos_aspect": -0.8546
+  },
+  "cell_41": {
+    "elevation": 814.0,
+    "slope": 1.45,
+    "aspect_deg": 328.6,
+    "sin_aspect": -0.5217,
+    "cos_aspect": 0.8531
+  },
+  "cell_42": {
+    "elevation": 1089.0,
+    "slope": 2.21,
+    "aspect_deg": 130.2,
+    "sin_aspect": 0.7633,
+    "cos_aspect": -0.6461
+  },
+  "cell_43": {
+    "elevation": 281.0,
+    "slope": 1.93,
+    "aspect_deg": 94.4,
+    "sin_aspect": 0.997,
+    "cos_aspect": -0.0774
+  },
+  "cell_44": {
+    "elevation": 722.0,
+    "slope": 0.76,
+    "aspect_deg": 126.5,
+    "sin_aspect": 0.8039,
+    "cos_aspect": -0.5947
+  },
+  "cell_45": {
+    "elevation": 226.0,
+    "slope": 0.08,
+    "aspect_deg": 216.1,
+    "sin_aspect": -0.589,
+    "cos_aspect": -0.8082
+  },
+  "cell_46": {
+    "elevation": 883.0,
+    "slope": 0.69,
+    "aspect_deg": 147.0,
+    "sin_aspect": 0.5441,
+    "cos_aspect": -0.839
+  },
+  "cell_47": {
+    "elevation": 188.0,
+    "slope": 0.19,
+    "aspect_deg": 289.1,
+    "sin_aspect": -0.9452,
+    "cos_aspect": 0.3265
+  },
+  "cell_48": {
+    "elevation": 503.0,
+    "slope": 1.02,
+    "aspect_deg": 201.7,
+    "sin_aspect": -0.37,
+    "cos_aspect": -0.929
+  },
+  "cell_49": {
+    "elevation": 368.0,
+    "slope": 1.93,
+    "aspect_deg": 252.6,
+    "sin_aspect": -0.9542,
+    "cos_aspect": -0.2993
+  },
+  "cell_50": {
+    "elevation": 1234.0,
+    "slope": 1.58,
+    "aspect_deg": 209.3,
+    "sin_aspect": -0.4889,
+    "cos_aspect": -0.8724
+  },
+  "cell_51": {
+    "elevation": 1239.0,
+    "slope": 1.6,
+    "aspect_deg": 109.8,
+    "sin_aspect": 0.941,
+    "cos_aspect": -0.3384
+  },
+  "cell_52": {
+    "elevation": 525.0,
+    "slope": 1.19,
+    "aspect_deg": 276.4,
+    "sin_aspect": -0.9937,
+    "cos_aspect": 0.1123
+  },
+  "cell_53": {
+    "elevation": 688.0,
+    "slope": 1.28,
+    "aspect_deg": 76.6,
+    "sin_aspect": 0.9726,
+    "cos_aspect": 0.2325
+  },
+  "cell_54": {
+    "elevation": 170.0,
+    "slope": 0.45,
+    "aspect_deg": 188.2,
+    "sin_aspect": -0.1434,
+    "cos_aspect": -0.9897
+  },
+  "cell_55": {
+    "elevation": 219.0,
+    "slope": 1.61,
+    "aspect_deg": 220.2,
+    "sin_aspect": -0.6449,
+    "cos_aspect": -0.7643
+  },
+  "cell_56": {
+    "elevation": 355.0,
+    "slope": 0.66,
+    "aspect_deg": 265.1,
+    "sin_aspect": -0.9963,
+    "cos_aspect": -0.0862
+  }
+}

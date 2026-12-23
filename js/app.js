@@ -20,8 +20,8 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // 1. Initialize Leaflet Map
-  MapRenderer.init('leafletMap', (activeCell, stations, scenario) => {
-    MathInspector.updateCellInspector(activeCell, stations, scenario);
+  MapRenderer.init('leafletMap', (activeCell, stations, scenario, selectedModel) => {
+    MathInspector.updateCellInspector(activeCell, stations, scenario, selectedModel);
   });
 
   // 2. Initialize KaTeX Static Formulas
@@ -200,6 +200,27 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    // User Guide Modal (วิธีใช้เว็บไซต์)
+    const guideBtn = document.getElementById('btnUserGuide');
+    const guideModal = document.getElementById('userGuideModal');
+    const guideCloseBtn = document.getElementById('userGuideClose');
+    if (guideBtn && guideModal) {
+      guideBtn.addEventListener('click', () => guideModal.classList.add('open'));
+    }
+    if (guideCloseBtn && guideModal) {
+      guideCloseBtn.addEventListener('click', () => guideModal.classList.remove('open'));
+      guideModal.addEventListener('click', (e) => {
+        if (e.target === guideModal) guideModal.classList.remove('open');
+      });
+    }
+
+    // Close any open modal with Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+      }
+    });
+
     // Math Proof Modal Close
     const mathModal = document.getElementById('mathProofModal');
     const mathCloseBtn = document.getElementById('mathModalClose');
@@ -261,30 +282,89 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /**
-   * Render Charts
+   * Render All Evaluation Metrics, Table Rows, Hero Stat Cards, and 4 Charts
+   * directly from REAL 2024 Northern Thailand Empirical Experiment Results
+   * (Final Locked Test: Apr 1-30, 2024, N = 292 active cell-days)
    */
   function renderCharts() {
-    const predsM0 = [0.05, 0.08, 0.12, 0.18, 0.22, 0.26, 0.32, 0.35, 0.40, 0.45, 0.52, 0.58];
-    const predsM2b = [0.03, 0.04, 0.09, 0.14, 0.28, 0.38, 0.48, 0.62, 0.74, 0.82, 0.88, 0.94];
-    const truths = [0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1];
+    const real = window.REAL_EXPERIMENT_RESULTS;
+    if (!real || !real.folds || !real.folds['Final Locked Test']) return;
 
-    const calibM0 = MathEngine.calculateCalibration(predsM0, truths);
-    const calibM2b = MathEngine.calculateCalibration(predsM2b, truths);
-    ChartRenderer.renderCalibrationChart('calibrationChartCanvas', calibM0, calibM2b);
+    const testFold = real.folds['Final Locked Test'];
+    const models = ['M-1', 'M0', 'M1', 'M2a', 'M2b'];
+    const summary = testFold.models;
 
-    const prM0 = MathEngine.calculatePRAUC(predsM0, truths);
-    const prM2b = MathEngine.calculatePRAUC(predsM2b, truths);
-    ChartRenderer.renderPRCurveChart('prCurveCanvas', prM0, prM2b, 0.082);
+    const bsM0 = summary['M0'].bs;
+    const bsM2b = summary['M2b'].bs;
+    const bsMneg1 = summary['M-1'].bs;
+    const prM0 = summary['M0'].prAuc;
+    const prM2b = summary['M2b'].prAuc;
+    const prMneg1 = summary['M-1'].prAuc;
+    const rocM0 = summary['M0'].rocAuc;
+    const rocM2b = summary['M2b'].rocAuc;
 
-    const bootstrapRes = MathEngine.pairedBlockBootstrap(predsM2b, predsM0, truths, 400);
+    // 1. Synchronize Stepwise Model Hierarchy Table cells live
+    models.forEach(m => {
+      const row = document.querySelector(`.stepwise-table tr[data-row-model="${m}"]`);
+      if (!row) return;
+      const cells = row.querySelectorAll('td.table-val-mono');
+      if (cells.length >= 5) {
+        const s = summary[m];
+        const deltaBS = s.deltaBS_vs_M0;
+        cells[0].textContent = s.bs.toFixed(5);
+        cells[1].textContent = s.prAuc.toFixed(4);
+        cells[2].textContent = s.rocAuc.toFixed(4);
+        cells[3].textContent = s.logLoss.toFixed(4);
+        if (m === 'M0') {
+          cells[4].textContent = '0.00000 (Ref)';
+        } else {
+          cells[4].textContent = (deltaBS >= 0 ? '+' : '') + deltaBS.toFixed(5);
+        }
+      }
+    });
+
+    // 2. Paired Time-Block Bootstrap (500 replications, real Final Locked Test)
+    const bootstrapRes = testFold.bootstrap_2b_vs_0;
+
+    // 3. Synchronize 4 Hero Stat Cards live
+    const bsPctVsM0 = ((bsM2b - bsM0) / bsM0 * 100).toFixed(2);
+    const bsPctVsMneg1 = ((bsM0 - bsMneg1) / bsMneg1 * 100).toFixed(1);
+    const prPctVsMneg1 = ((prM2b - prMneg1) / prMneg1 * 100).toFixed(1);
+    const rocDiffVsMneg1 = (rocM2b - 0.5).toFixed(3);
+    const pVal = bootstrapRes.deltaPRAUC.pValue;
+    const pText = pVal < 0.05 ? `p = ${pVal.toFixed(3)}` : `Scenario D · p = ${pVal.toFixed(3)}`;
+
+    const setEl = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    setEl('statBrierVal', bsM2b.toFixed(5));
+    setEl('statBrierBadge', `${bsPctVsM0}% vs M0 (n.s.)`);
+    setEl('statBrierSub', `M0 = ${bsM0.toFixed(5)} | M-1 = ${bsMneg1.toFixed(5)} (${bsPctVsMneg1}% vs M-1)`);
+
+    setEl('statPrVal', prM2b.toFixed(4));
+    setEl('statPrBadge', `+${prPctVsMneg1}% vs M-1`);
+    setEl('statPrSub', `Baseline Prevalence = ${testFold.prevalence.toFixed(4)} (${(testFold.prevalence * 100).toFixed(1)}%, N = ${testFold.n})`);
+
+    const lowSign = bootstrapRes.deltaPRAUC.ciLow >= 0 ? '+' : '';
+    const highSign = bootstrapRes.deltaPRAUC.ciHigh >= 0 ? '+' : '';
+    setEl('bootstrapCiRange', `[${lowSign}${bootstrapRes.deltaPRAUC.ciLow.toFixed(4)}, ${highSign}${bootstrapRes.deltaPRAUC.ciHigh.toFixed(4)}]`);
+    setEl('statBootBadge', pText);
+
+    setEl('statRocVal', rocM2b.toFixed(4));
+    setEl('statRocBadge', `+${rocDiffVsMneg1} vs M-1`);
+    setEl('statRocSub', `M0 Baseline = ${rocM0.toFixed(4)}, M1 = ${summary['M1'].rocAuc.toFixed(4)}`);
+
+    // 4. Render All 4 Charts from REAL_EXPERIMENT_RESULTS
+    const curves = real.final_test_curves;
+    ChartRenderer.renderCalibrationChart('calibrationChartCanvas', curves.calibM0, curves.calibM2b);
+
+    ChartRenderer.renderPRCurveChart(
+      'prCurveCanvas',
+      { prAuc: prM0, points: curves.prCurveM0 },
+      { prAuc: prM2b, points: curves.prCurveM2b },
+      testFold.prevalence
+    );
+
     ChartRenderer.renderBootstrapChart('bootstrapChartCanvas', bootstrapRes);
-
-    const ciValEl = document.getElementById('bootstrapCiRange');
-    if (ciValEl) {
-      ciValEl.textContent = `[+${bootstrapRes.deltaPRAUC.ciLow.toFixed(3)}, +${bootstrapRes.deltaPRAUC.ciHigh.toFixed(3)}] (95% CI)`;
-    }
-
-    ChartRenderer.renderLeadTimeChart('leadTimeChartCanvas', ScenariosData.LEAD_TIME_DECAY);
+    ChartRenderer.renderLeadTimeChart('leadTimeChartCanvas', real.sensitivity.lead_time);
   }
 
   /**

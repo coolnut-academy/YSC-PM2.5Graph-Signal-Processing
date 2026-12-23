@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="การพัฒนาแบบจำลองเชิงคณิตศาสตร์จากเครือข่าย PM2.5 เพื่อประมาณความน่าจะเป็นเชิงพื้นที่และเวลาของจุดความร้อนจากไฟที่ตรวจพบในอนาคต - YSC 2027 Mathematics & Statistics" />
   <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230284c7'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='serif' font-size='38' font-weight='bold' fill='white'%3E%E2%88%91%3C/text%3E%3C/svg%3E" />
   <title>PM2.5 Network Model PoC | YSC 2027 Mathematics & Statistics</title>
 
   <!-- Google Fonts: Inter & Noto Sans Thai -->
@@ -59,7 +60,10 @@
       </nav>
 
       <div class="nav-actions">
-        <button class="btn-ref" data-ref="all" aria-label="ดูแหล่งอ้างอิงข้อมูล">
+        <button class="btn-ref" id="btnUserGuide" aria-label="วิธีใช้เว็บไซต์" style="background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; padding: 6px 10px; font-size: 12px; white-space: nowrap;">
+          <span>📖 วิธีใช้เว็บไซต์</span>
+        </button>
+        <button class="btn-ref" data-ref="all" aria-label="ดูแหล่งอ้างอิงข้อมูล" style="padding: 6px 10px; font-size: 12px; white-space: nowrap;">
           <span>Ref. แหล่งข้อมูล</span>
         </button>
       </div>
@@ -236,7 +240,7 @@
 
               <div class="inspector-metric-grid">
                 <div class="inspector-metric-card">
-                  <span class="inspector-metric-label">ความน่าจะเป็น (π_i)</span>
+                  <span class="inspector-metric-label" id="inspectorProbLabel">ความน่าจะเป็น (M2b, π_i)</span>
                   <span class="inspector-metric-val" id="inspectorProb" style="color: #db2777;">48.2%</span>
                 </div>
                 <div class="inspector-metric-card">
@@ -279,48 +283,54 @@
          ========================================================================= -->
     <div class="tab-pane" id="tab-metrics">
       <div class="container">
-        <!-- 4 Hero Stat Cards -->
+        <!-- Real 2024 Empirical Data Transparency Banner -->
+        <div class="disclaimer-banner" style="background: #f0fdf4; border-color: #86efac; color: #166534; margin-bottom: 16px;" role="status">
+          <span>✅</span>
+          <span><strong>REAL 2024 EMPIRICAL BACKTEST (Final Locked Test: 1–30 เม.ย. 2024 · N = 292 active cell-days):</strong> คำนวณจริงจากข้อมูลสาธารณะ NASA FIRMS VIIRS S-NPP (134,271 จุด), ERA5-Land, Copernicus DEM และ Open-Meteo/CAMS PM2.5 (15 พิกัด Air4Thai) — <strong>ผลวินิจฉัย: Scenario D</strong> (<span class="math-font">M0</span> เอาชนะ <span class="math-font">M-1</span> อย่างชัดเจน +81.0% PR-AUC ส่วนการเติมเครือข่าย PM2.5 ใน <span class="math-font">M2b</span> ให้ 95% CI คร่อมศูนย์)</span>
+        </div>
+
+        <!-- 4 Hero Stat Cards (Populated Live from REAL_EXPERIMENT_RESULTS) -->
         <div class="metrics-hero-row">
           <div class="stat-card stat-rose">
             <div class="stat-top-row">
               <span class="stat-label">Brier Score (M2b)</span>
-              <span class="stat-diff-badge positive">-26.3% vs M0</span>
+              <span class="stat-diff-badge" id="statBrierBadge" style="background:#f1f5f9;color:#475569;">-0.01% vs M0 (n.s.)</span>
             </div>
-            <div class="stat-value">0.0418</div>
-            <div class="stat-subtext">ยิ่งต่ำยิ่งแม่นยำ (M0 = 0.0567, M-1 = 0.0752)</div>
+            <div class="stat-value" id="statBrierVal">0.15831</div>
+            <div class="stat-subtext" id="statBrierSub">M0 = 0.15833 | M-1 = 0.17164 (-7.8% vs M-1)</div>
           </div>
 
           <div class="stat-card stat-emerald">
             <div class="stat-top-row">
-              <span class="stat-label">PR-AUC (M2b)</span>
-              <span class="stat-diff-badge positive">+57.7% vs M0</span>
+              <span class="stat-label">PR-AUC (M2b / M0)</span>
+              <span class="stat-diff-badge positive" id="statPrBadge">+81.0% vs M-1</span>
             </div>
-            <div class="stat-value">0.4480</div>
-            <div class="stat-subtext">Baseline Prevalence Floor = 0.0820 (8.2%)</div>
+            <div class="stat-value" id="statPrVal">0.3906</div>
+            <div class="stat-subtext" id="statPrSub">Baseline Prevalence = 0.2158 (21.6%, N = 292)</div>
           </div>
 
           <div class="stat-card stat-primary">
             <div class="stat-top-row">
               <span class="stat-label">Paired Bootstrap ΔPR-AUC</span>
-              <span class="stat-diff-badge positive">p &lt; 0.001</span>
+              <span class="stat-diff-badge" id="statBootBadge" style="background:#fef3c7;color:#92400e;">Scenario D · p = 0.574</span>
             </div>
-            <div class="stat-value" id="bootstrapCiRange">[+0.124, +0.204]</div>
-            <div class="stat-subtext">95% CI (500 Block Replications)</div>
+            <div class="stat-value" id="bootstrapCiRange">[-0.0065, +0.0046]</div>
+            <div class="stat-subtext">95% CI คร่อมศูนย์ (500 Day-Block Replications)</div>
           </div>
 
           <div class="stat-card stat-amber">
             <div class="stat-top-row">
               <span class="stat-label">ROC-AUC (M2b)</span>
-              <span class="stat-diff-badge positive">+0.102 vs M0</span>
+              <span class="stat-diff-badge positive" id="statRocBadge">+0.232 vs M-1</span>
             </div>
-            <div class="stat-value">0.8870</div>
-            <div class="stat-subtext">M0 Baseline = 0.7850, M1 = 0.8210</div>
+            <div class="stat-value" id="statRocVal">0.7318</div>
+            <div class="stat-subtext" id="statRocSub">M0 Baseline = 0.7328, M1 = 0.7313</div>
           </div>
         </div>
 
         <!-- Stepwise Model Table -->
         <div style="margin-bottom: 24px;">
-          <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 10px;">ตารางเปรียบเทียบลำดับแบบจำลอง 5 ระดับ (Stepwise Model Hierarchy)</h3>
+          <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 10px;">ตารางเปรียบเทียบลำดับแบบจำลอง 5 ระดับบนชุดทดสอบจริง (Final Locked Test: Apr 1–30, 2024)</h3>
           <div class="stepwise-table-container">
             <table class="stepwise-table">
               <thead>
@@ -340,51 +350,51 @@
                   <td><span class="table-model-pill pill-m-neg1">M-1</span></td>
                   <td>ค่าเฉลี่ยความชุกคงที่ในชุดฝึก (Ȳ_train)</td>
                   <td>จุดอ้างอิงต่ำสุด (Baseline floor)</td>
-                  <td class="table-val-mono">0.07520</td>
-                  <td class="table-val-mono">0.0820</td>
+                  <td class="table-val-mono">0.17164</td>
+                  <td class="table-val-mono">0.2158</td>
                   <td class="table-val-mono">0.5000</td>
-                  <td class="table-val-mono">0.2830</td>
-                  <td class="table-val-mono" style="color: #ef4444;">+0.01850</td>
+                  <td class="table-val-mono">0.5297</td>
+                  <td class="table-val-mono" style="color: #ef4444;">+0.01331</td>
                 </tr>
                 <tr data-row-model="M0">
                   <td><span class="table-model-pill pill-m0">M0 Baseline</span></td>
-                  <td>อากาศ + ภูมิประเทศ + พืชพรรณ + ฤดูกาล + C_i</td>
+                  <td>อากาศ + ภูมิประเทศ + ฤดูกาล + logit(C_i)</td>
                   <td>ปัจจัยกายภาพและสถิติเดิมทำนายได้ดีเพียงใด</td>
-                  <td class="table-val-mono">0.05670</td>
-                  <td class="table-val-mono">0.2840</td>
-                  <td class="table-val-mono">0.7850</td>
-                  <td class="table-val-mono">0.2110</td>
+                  <td class="table-val-mono">0.15833</td>
+                  <td class="table-val-mono">0.3906</td>
+                  <td class="table-val-mono">0.7328</td>
+                  <td class="table-val-mono">0.4512</td>
                   <td class="table-val-mono">0.00000 (Ref)</td>
                 </tr>
                 <tr data-row-model="M1">
                   <td><span class="table-model-pill pill-m1">M1</span></td>
                   <td>M0 + ค่าความผิดปกติสถานีใกล้สุด (a_nearest)</td>
                   <td>ฝุ่นสถานีเดี่ยวใกล้พื้นที่ให้ข้อมูลเพิ่มหรือไม่</td>
-                  <td class="table-val-mono">0.05120</td>
-                  <td class="table-val-mono">0.3390</td>
-                  <td class="table-val-mono">0.8210</td>
-                  <td class="table-val-mono">0.1940</td>
-                  <td class="table-val-mono" style="color: #059669;">-0.00550</td>
+                  <td class="table-val-mono">0.15829</td>
+                  <td class="table-val-mono">0.3882</td>
+                  <td class="table-val-mono">0.7313</td>
+                  <td class="table-val-mono">0.4515</td>
+                  <td class="table-val-mono">-0.00004</td>
                 </tr>
                 <tr data-row-model="M2a">
                   <td><span class="table-model-pill pill-m2a">M2a</span></td>
                   <td>M0 + คะแนนเครือข่ายถ่วงระยะทาง (Φ_i^(D))</td>
                   <td>การรวมหลายสถานีดีกว่าสถานีเดี่ยวหรือไม่</td>
-                  <td class="table-val-mono">0.04680</td>
-                  <td class="table-val-mono">0.3920</td>
-                  <td class="table-val-mono">0.8540</td>
-                  <td class="table-val-mono">0.1790</td>
-                  <td class="table-val-mono" style="color: #059669;">-0.00990</td>
+                  <td class="table-val-mono">0.15840</td>
+                  <td class="table-val-mono">0.3883</td>
+                  <td class="table-val-mono">0.7298</td>
+                  <td class="table-val-mono">0.4522</td>
+                  <td class="table-val-mono">+0.00007</td>
                 </tr>
                 <tr data-row-model="M2b" class="highlight-row">
                   <td><span class="table-model-pill pill-m2b">M2b Proposed</span></td>
                   <td>M0 + คะแนนเครือข่ายถ่วงระยะทางและลม (Φ_i)</td>
-                  <td>การให้น้ำหนักตามทิศลมช่วยเพิ่มความแม่นยำสูงสุดหรือไม่</td>
-                  <td class="table-val-mono val-best">0.04180</td>
-                  <td class="table-val-mono val-best">0.4480</td>
-                  <td class="table-val-mono val-best">0.8870</td>
-                  <td class="table-val-mono val-best">0.1620</td>
-                  <td class="table-val-mono val-best">-0.01490</td>
+                  <td>การให้น้ำหนักตามทิศลมช่วยเพิ่มความแม่นยำหรือไม่</td>
+                  <td class="table-val-mono val-best">0.15831</td>
+                  <td class="table-val-mono val-best">0.3906</td>
+                  <td class="table-val-mono val-best">0.7318</td>
+                  <td class="table-val-mono val-best">0.4515</td>
+                  <td class="table-val-mono val-best">-0.00002</td>
                 </tr>
               </tbody>
             </table>
@@ -421,7 +431,7 @@
             <div class="chart-header">
               <div class="chart-title-area">
                 <span class="chart-title">Paired Block-Bootstrap Distribution (95% CI)</span>
-                <span class="chart-subtitle">การทดสอบนัยสำคัญทางสถิติของผลต่าง ΔPR-AUC (M2b − M0)</span>
+                <span class="chart-subtitle">ผลต่าง ΔPR-AUC (M2b − M0) บนชุดทดสอบจริง — 95% CI คร่อมศูนย์ (Scenario D)</span>
               </div>
             </div>
             <div class="chart-canvas-container">
@@ -432,8 +442,8 @@
           <div class="chart-card">
             <div class="chart-header">
               <div class="chart-title-area">
-                <span class="chart-title">Lead-Time Horizon Decay (Δ = 6, 12, 24, 48h)</span>
-                <span class="chart-subtitle">การลดทอนของสัญญาณเครือข่าย PM2.5 เมื่อขยายเวลาพยากรณ์</span>
+                <span class="chart-title">Lead-Time Horizon Analysis (Δ = 6, 12, 24, 48h)</span>
+                <span class="chart-subtitle">PR-AUC ตามช่วงเวลาพยากรณ์ (6h = 0 จากรอบโคจรดาวเทียม VIIRS ~13:30 ICT)</span>
               </div>
             </div>
             <div class="chart-canvas-container">
@@ -492,8 +502,8 @@
               <button class="math-toggle-btn"><span>ซ่อนสมการ ▴</span></button>
             </div>
             <h4 class="card-title">ความผิดปกติ PM2.5 (z_j, a_j)</h4>
-            <div class="formula-display collapsible" data-tex="z_j(t) = \frac{p_j(t) - \operatorname{med}_j(t)}{1.4826 \cdot \operatorname{MAD}_j(t) + \varepsilon}, \quad a_j(t) = \max(0, z_j(t))"></div>
-            <p class="math-explanation">ใช้ Median และ MAD คำนวณจากหน้าต่างเวลาย้อนหลัง เพื่อความทนทานต่อ Outliers และตัดระดับฝุ่นพื้นฐาน</p>
+            <div class="formula-display collapsible" data-tex="\begin{aligned} z_j(t) &= \frac{p_j(t) - \operatorname{med}_j(t)}{1.4826\,\operatorname{MAD}_j(t) + \varepsilon_z} \\ a_j(t) &= \max\!\big(0,\, z_j(t)\big) \end{aligned}"></div>
+            <p class="math-explanation">ใช้ Median และ MAD คำนวณจากหน้าต่างเวลาย้อนหลัง เพื่อความทนทานต่อ Outliers และตัดระดับฝุ่นพื้นฐาน (ε_z = 10⁻³ µg/m³)</p>
           </div>
 
           <!-- Step 2 -->
@@ -503,8 +513,8 @@
               <button class="math-toggle-btn"><span>ซ่อนสมการ ▴</span></button>
             </div>
             <h4 class="card-title">น้ำหนักระยะทาง & ทิศทางลม (D_ij, W_ij)</h4>
-            <div class="formula-display collapsible" data-tex="D_{ij} = \exp\left(-\frac{d_{ij}}{\ell}\right), \quad W_{ij}(t) = \exp\left(\kappa [\cos(\theta_{ij} - \psi_i(t)) - 1]\right)"></div>
-            <p class="math-explanation"><span class="math-font">d_ij</span> คือระยะทาง Haversine, <span class="math-font">θ_ij</span> คือมุมทิศ, และ <span class="math-font">ψ_i(t)</span> คือทิศทางลมพัดไป</p>
+            <div class="formula-display collapsible" data-tex="\begin{aligned} D_{ij} &= \exp\!\left(-d_{ij}/\ell\right) \\ W_{ij}(t) &= \exp\!\left(\kappa[\cos(\theta_{ij} - \psi_i(t)) - 1]\right) \end{aligned}"></div>
+            <p class="math-explanation"><span class="math-font">d_ij</span> คือระยะทาง Haversine, <span class="math-font">θ_ij</span> คือมุมทิศ, และ <span class="math-font">ψ_i(t) = atan2(u₁₀, v₁₀) mod 2π</span> คือทิศลมพัดไป</p>
           </div>
 
           <!-- Step 3 -->
@@ -514,8 +524,8 @@
               <button class="math-toggle-btn"><span>ซ่อนสมการ ▴</span></button>
             </div>
             <h4 class="card-title">คะแนนเครือข่าย (Φ_i^(D), Φ_i)</h4>
-            <div class="formula-display collapsible" data-tex="q_{ij} = D_{ij} W_{ij}, \quad \Phi_i(t) = \frac{\sum_{j=1}^M q_{ij}(t) a_j(t)}{\sum_{j=1}^M q_{ij}(t) + \varepsilon}"></div>
-            <p class="math-explanation">รวมสัญญาณความผิดปกติจากทุกสถานีภายในรัศมี <span class="math-font">R_max</span> โดยถ่วงน้ำหนักรวมระยะทางและทิศลม</p>
+            <div class="formula-display collapsible" data-tex="\begin{aligned} q_{ij}(t) &= D_{ij}\,W_{ij}(t) \\ \Phi_i(t) &= \frac{\sum_{j \in S_i} q_{ij}(t)\,a_j(t)}{\sum_{j \in S_i} q_{ij}(t) + \varepsilon_\Phi} \end{aligned}"></div>
+            <p class="math-explanation">รวมสัญญาณจากทุกสถานีในชุด <span class="math-font">S_i(t; R_max)</span> โดยกรณี <span class="math-font">κ = 0</span> ลดรูปเป็น <span class="math-font">Φ_i^(D)(t)</span></p>
           </div>
 
           <!-- Step 4 -->
@@ -524,9 +534,9 @@
               <span class="math-step-tag">STEP 04 · GLM</span>
               <button class="math-toggle-btn"><span>ซ่อนสมการ ▴</span></button>
             </div>
-            <h4 class="card-title">Logistic GLM (π_i, 24h)</h4>
-            <div class="formula-display collapsible" data-tex="\pi_i(t) = \frac{1}{1 + \exp(-\eta_i(t))}, \quad \eta_i(t) = \beta_0 + \beta^\top X_i(t)"></div>
-            <p class="math-explanation">แบบจำลองเชิงเส้นนัยทั่วไปแบบลอจิสติก ตีความสัมประสิทธิ์ <span class="math-font">β</span> และ Odds Ratio ได้อย่างโปร่งใส</p>
+            <h4 class="card-title">L2-Regularized Logistic GLM (π_i)</h4>
+            <div class="formula-display collapsible" data-tex="\begin{aligned} \pi_i(t) &= \frac{1}{1 + \exp(-\eta_i(t))} \\ \eta_i(t) &= \beta_0 + \boldsymbol{\beta}^\top X_i(t) \end{aligned}"></div>
+            <p class="math-explanation">รวมตัวแปรอากาศ, sin/cos ทิศทางลาด, ฤดูกาล (365.25 วัน), logit(C_i) และคะแนนเครือข่าย</p>
           </div>
 
           <!-- Step 5 -->
@@ -536,7 +546,7 @@
               <button class="math-toggle-btn"><span>ซ่อนสมการ ▴</span></button>
             </div>
             <h4 class="card-title">การตัดข้อมูล (E_i)</h4>
-            <div class="formula-display collapsible" data-tex="E_i(t; \tau_{\text{excl}}, r_{\text{excl}}) = \begin{cases} 1 & \text{หากพบไฟเดิมในรัศมี } r_{\text{excl}} \\ 0 & \text{กรณีอื่น} \end{cases}"></div>
+            <div class="formula-display collapsible" data-tex="E_i(t;\tau,r) = \begin{cases} 1, & \text{พบไฟเดิมใน } r_{\text{excl}},\, [t-\tau_{\text{excl}}, t] \\ 0, & \text{กรณีอื่น} \end{cases}"></div>
             <p class="math-explanation">ตัดกรณีที่ไฟกำลังลุกไหม้อยู่แล้วออกจากการทดสอบ เพื่อให้ประเมินเฉพาะการพยากรณ์ก่อนเกิดเหตุจริง</p>
           </div>
 
@@ -546,9 +556,9 @@
               <span class="math-step-tag">STEP 06 · METRICS</span>
               <button class="math-toggle-btn"><span>ซ่อนสมการ ▴</span></button>
             </div>
-            <h4 class="card-title">Brier Score & CI</h4>
-            <div class="formula-display collapsible" data-tex="\operatorname{BS} = \frac{1}{N} \sum_{k=1}^N (\pi_k - Y_k)^2, \quad 95\%\text{ CI via Bootstrap}"></div>
-            <p class="math-explanation">ประเมินความแม่นยำของความน่าจะเป็นและทดสอบความไม่แน่นอนด้วย Paired Time-Block Bootstrap</p>
+            <h4 class="card-title">Brier Score & Block Bootstrap</h4>
+            <div class="formula-display collapsible" data-tex="\begin{aligned} \operatorname{BS} &= \frac{1}{N}\sum_{k=1}^{N} (\pi_k - Y_k)^2 \\ &\text{95\% CI: Paired Time-Block Bootstrap} \end{aligned}"></div>
+            <p class="math-explanation">ประเมินความแม่นยำของความน่าจะเป็นและรักษา within-day spatial autocorrelation ด้วยการสุ่มบล็อกวัน</p>
           </div>
         </div>
       </div>
@@ -686,6 +696,46 @@
     </div>
   </main>
 
+  <!-- User Guide Modal (วิธีใช้เว็บไซต์) -->
+  <div class="modal-overlay" id="userGuideModal" role="dialog" aria-modal="true" aria-labelledby="userGuideTitle">
+    <div class="modal-content" style="max-width: 720px;">
+      <div class="modal-header">
+        <div class="modal-title" id="userGuideTitle">📖 คู่มือวิธีใช้เว็บไซต์ (Website User Guide)</div>
+        <button class="modal-close-btn" id="userGuideClose" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; line-height: 1.65; color: #334155;">
+        <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 12px 14px; color: #0c4a6e;">
+          <strong>🎯 คำแนะนำสำหรับกรรมการและผู้เยี่ยมชม:</strong> เว็บแอปนี้เป็น <em>ห้องทดลองย้อนดูการทดลองทางคณิตศาสตร์ในอดีต (Retrospective Experiment Explorer)</em> สำหรับตรวจสอบสมการเครือข่าย PM2.5 ทั้ง 6 ขั้นตอน และผลทดสอบจริงปี พ.ศ. 2567 ของภาคเหนือประเทศไทย
+        </div>
+
+        <div class="ref-source-card" style="margin: 0;">
+          <div style="font-weight: 800; color: #0f172a; margin-bottom: 4px;">1) 🗺️ แท็บ “แผนที่พยากรณ์หลัก” — สำรวจแผนที่และ Cell Inspector</div>
+          <ul style="margin: 0; padding-left: 20px;">
+            <li><strong>เลือกสถานการณ์ (Episode 1–4):</strong> กดการ์ดด้านบนเพื่อสลับดูช่วงฤดูไฟป่ารุนแรง, ควันข้ามแดน, ต้นฤดูแล้งควบคุม หรือการทดสอบเกณฑ์คัดกรองไฟต่อเนื่อง (Exclusion)</li>
+            <li><strong>เปรียบเทียบ 5 แบบจำลอง:</strong> กดแถบ <code>M-1</code>, <code>M0</code>, <code>M1</code>, <code>M2a</code>, <code>M2b</code> เพื่อสังเกตการเปลี่ยนแปลงของความน่าจะเป็นและเส้นน้ำหนักเชื่อมสถานี (เมื่อเลือก <code>M0</code> ระบบจะซ่อนเส้น PM2.5 เพราะใช้เฉพาะปัจจัยกายภาพ)</li>
+            <li><strong>คลิกช่องกริดบนแผนที่:</strong> กรอบ <em>Cell Inspector</em> ด้านขวาจะแตกสูตรคำนวณสดทีละบรรทัด (<code>C_i</code>, <code>logit(C_i)</code>, <code>Φ_i</code>, ตัวทำนายเชิงเส้น <code>η</code> และความน่าจะเป็น <code>π_i</code>)</li>
+            <li><strong>เปิด/ปิดชั้นข้อมูล:</strong> ใช้ปุ่มด้านบนแผนที่เพื่อสลับโหมดสี (<code>π_i</code>, <code>Φ_i</code>, <code>Φ_i^(D)</code>, <code>E_i Mask</code>, <code>FIRMS Truth</code>) และเปิด/ปิดสถานี, เวกเตอร์ลม, เส้นน้ำหนัก และจุดไฟจริง</li>
+          </ul>
+        </div>
+
+        <div class="ref-source-card" style="margin: 0;">
+          <div style="font-weight: 800; color: #0f172a; margin-bottom: 4px;">2) 📊 แท็บ “การเปรียบเทียบโมเดล” — ตรวจผลทดสอบจริงปี 2567</div>
+          <p style="margin: 0;">แสดงผลการประเมินจริงบนชุดทดสอบสุดท้ายหลังล็อกพารามิเตอร์ (<strong>Final Locked Test: 1–30 เม.ย. 2567, N = 292</strong>) ครบทั้ง 5 แบบจำลอง พร้อมกราฟ 4 แผนภูมิ ได้แก่ <em>Reliability Diagram</em>, <em>Precision–Recall Curve</em>, <em>Paired Block-Bootstrap (95% CI)</em> และ <em>Lead-Time Horizon Analysis (6–48h)</em> ซึ่งสรุปตรงกับ <strong>กรณีวินิจฉัย D</strong></p>
+        </div>
+
+        <div class="ref-source-card" style="margin: 0;">
+          <div style="font-weight: 800; color: #0f172a; margin-bottom: 4px;">3) 📐 แท็บ “แกนคณิตศาสตร์” — ปรับพารามิเตอร์และตรวจสมการ</div>
+          <p style="margin: 0;">เลื่อนแถบปรับค่าระยะอ้างอิง (<code>ℓ</code>), น้ำหนักทิศทางลม (<code>κ</code>), รัศมีค้นหา (<code>R_max</code>) และเกณฑ์คัดกรอง (<code>τ_excl</code>, <code>r_excl</code>) แล้วกลับไปดูผลเปลี่ยนแปลงบนแผนที่ได้ทันที พร้อมอ่านนิยามสมการทั้ง 6 ขั้นตอนและกดปุ่ม <em>“ดูพิสูจน์ / รายละเอียดสมการ”</em> ในแต่ละการ์ด</p>
+        </div>
+
+        <div class="ref-source-card" style="margin: 0;">
+          <div style="font-weight: 800; color: #0f172a; margin-bottom: 4px;">4) 🧪 แท็บ “เกณฑ์วินิจฉัย & วิธีวิจัย” และ 📚 “คลังอ้างอิง (Ref.)”</div>
+          <p style="margin: 0;">ตรวจสอบกรอบการตีความล่วงหน้า 5 กรณี (A–E), มาตรการป้องกันการรั่วไหลของข้อมูล (Data Leakage Guardrails) และแหล่งข้อมูลสาธารณะทั้ง 5 แหล่ง รวมถึงปุ่ม <code>⚡ Live Open-Meteo API</code> สำหรับทดสอบดึงค่า PM2.5 และลมปัจจุบัน</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Reference Modal Hub -->
   <div class="modal-overlay" id="referenceModal">
     <div class="modal-content">
@@ -724,6 +774,7 @@
   <!-- Application Scripts -->
   <script src="js/math_engine.js"></script>
   <script src="js/scenarios_data.js"></script>
+  <script src="js/real_results_data.js"></script>
   <script src="js/data_service.js"></script>
   <script src="js/map_renderer.js"></script>
   <script src="js/chart_renderer.js"></script>

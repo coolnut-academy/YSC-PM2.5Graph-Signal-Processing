@@ -215,17 +215,22 @@ const MapRenderer = (function() {
       gridLayerGroup.addLayer(rect);
     });
 
-    // 4. Draw Network Links to Active Cell
-    if (currentParams.showLinks && activeCell) {
-      activeCell.scores.stationInfluences.forEach(inf => {
+    // 4. Draw Network Links to Active Cell (respecting selectedModel!)
+    if (currentParams.showLinks && activeCell && (currentParams.selectedModel === 'M1' || currentParams.selectedModel === 'M2a' || currentParams.selectedModel === 'M2b')) {
+      const influencesToDraw = currentParams.selectedModel === 'M1'
+        ? activeCell.scores.stationInfluences.slice().sort((a, b) => a.distance - b.distance).slice(0, 1)
+        : activeCell.scores.stationInfluences;
+
+      influencesToDraw.forEach(inf => {
         const st = computedStations.find(s => s.name === inf.name);
         if (!st) return;
 
-        const weight = Math.max(1.0, Math.min(5.0, inf.q_ij * 4.5));
-        const opacity = Math.max(0.3, Math.min(0.9, inf.q_ij));
+        const wMetric = currentParams.selectedModel === 'M2a' ? inf.D_ij : inf.q_ij;
+        const weight = Math.max(1.0, Math.min(5.0, wMetric * 4.5));
+        const opacity = Math.max(0.3, Math.min(0.9, wMetric));
 
         const line = L.polyline([[activeCell.lat, activeCell.lon], [st.lat, st.lon]], {
-          color: '#db2777',
+          color: currentParams.selectedModel === 'M2a' ? '#d97706' : '#db2777',
           weight: weight,
           opacity: opacity,
           dashArray: '6, 6'
@@ -311,9 +316,9 @@ const MapRenderer = (function() {
       });
     }
 
-    // Trigger Callback to update Cell Inspector Panel
+    // Trigger Callback to update Cell Inspector Panel with currentParams.selectedModel
     if (onCellSelectCallback && activeCell) {
-      onCellSelectCallback(activeCell, computedStations, currentScenario);
+      onCellSelectCallback(activeCell, computedStations, currentScenario, currentParams.selectedModel);
     }
   }
 
